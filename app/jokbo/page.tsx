@@ -2,15 +2,16 @@
 
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { BirthStep } from '@/components/jokbo/birth-step'
 import { ClanStep } from '@/components/jokbo/clan-step'
 import { HometownStep } from '@/components/jokbo/hometown-step'
 import { NamesStep } from '@/components/jokbo/names-step'
 import { ResultView } from '@/components/jokbo/result-view'
 import { serif } from '@/components/jokbo/ui'
-import { useJokbo } from '@/lib/jokbo/store'
+import { RESULT_STEP, useJokbo } from '@/lib/jokbo/store'
 import { cn } from '@/lib/utils'
 
-const STEPS = [ClanStep, NamesStep, HometownStep, ResultView]
+const STEPS = [ClanStep, NamesStep, HometownStep, BirthStep, ResultView]
 
 export default function JokboPage() {
   const step = useJokbo((s) => s.step)
@@ -27,9 +28,9 @@ export default function JokboPage() {
         <button type="button" onClick={reset} className={cn(serif, 'text-lg font-black tracking-tight')}>
           族譜<span className="text-[#b3261e]">Lab</span>
         </button>
-        {mounted && step < 3 && (
-          <div className="flex gap-1.5" aria-label={`${step + 1}단계 / 3단계`}>
-            {[0, 1, 2].map((i) => (
+        {mounted && step < RESULT_STEP && (
+          <div className="flex gap-1.5" aria-label={`${step + 1}단계 / 4단계`}>
+            {[0, 1, 2, 3].map((i) => (
               <span key={i} className={cn('h-1.5 w-6 rounded-full', i <= step ? 'bg-[#241c15]' : 'bg-[#d9ccb4]')} />
             ))}
           </div>
@@ -39,11 +40,11 @@ export default function JokboPage() {
       {mounted && step === 0 && (
         <section className="mb-8">
           <h1 className={cn(serif, 'text-[28px] font-black leading-snug')}>
-            내 이름 한 글자에<br />가문의 이야기가 있다
+            내 사주에 없는 기운,<br />우리 가문 조상에게 있다
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#6b5a47]">
-            이름의 돌림자(항렬자)와 본가 지역으로 나의 본관·파·세대를 추정하고,
-            같은 가문의 역사 인물과 독립운동가, 그리고 불편하지만 알아야 할 이름까지 보여드립니다.
+            <b>뿌리 사주</b> — 생년월일로 내 사주의 오행을 보고, 내 이름 한자와 같은 본관 역사 인물들의 이름에서
+            부족한 기운을 찾아 드려요. 돌림자와 본가 지역으로 파·세대도 추정합니다.
           </p>
         </section>
       )}

@@ -30,7 +30,7 @@ export function ClanStep() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-sm text-[#8a7862]">1 / 3</p>
+        <p className="text-sm text-[#8a7862]">1 / 4</p>
         <h2 className={cn(serif, 'mt-1 text-2xl font-bold')}>어느 가문이신가요?</h2>
         <p className="mt-1 text-sm text-[#6b5a47]">성이나 본관으로 검색하세요. 예: 이, 장수 이, 평양 조</p>
       </header>

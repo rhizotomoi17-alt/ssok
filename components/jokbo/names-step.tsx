@@ -79,7 +79,7 @@ export function NamesStep() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-sm text-[#8a7862]">2 / 3</p>
+        <p className="text-sm text-[#8a7862]">2 / 4</p>
         <h2 className={cn(serif, 'mt-1 text-2xl font-bold')}>3대의 이름을 알려주세요</h2>
         <p className="mt-1 text-sm text-[#6b5a47]">
           같은 세대는 이름에 같은 글자(항렬자·돌림자)를 씁니다. 아버지·할아버지 이름이 있으면 세대를 훨씬 정확히 맞힐 수 있어요.

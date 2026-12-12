@@ -1,69 +1,24 @@
 'use client'
 
-import { Loader2, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { useState } from 'react'
-import { onlyHanja } from '@/lib/jokbo/hanja'
-import { useJokbo, type PersonForm } from '@/lib/jokbo/store'
-import type { MatchInput, MatchResult, PersonInput } from '@/lib/jokbo/types'
+import { useJokbo } from '@/lib/jokbo/store'
 import { cn } from '@/lib/utils'
 import { GhostButton, PrimaryButton, TextField, serif } from './ui'
 
 const PROVINCES = ['서울', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주', '황해', '평안', '함경']
 
-function toPerson(p: PersonForm): PersonInput | undefined {
-  const hangul = p.hangul.replace(/[^가-힣]/g, '')
-  if (!hangul) return undefined
-  return {
-    hangul,
-    hanja: p.unknownHanja || p.nativeKorean ? undefined : onlyHanja(p.hanja) || undefined,
-    nativeKorean: p.nativeKorean || undefined,
-  }
-}
-
 export function HometownStep() {
-  const state = useJokbo()
-  const { hometown, setHometown, setStep, setResult } = state
+  const { hometown, setHometown, setStep } = useJokbo()
   const [province, ...rest] = hometown.split(' ')
   const [city, setCity] = useState(PROVINCES.includes(province) ? rest.join(' ') : hometown)
   const [selectedProvince, setSelectedProvince] = useState(PROVINCES.includes(province) ? province : '')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
   const compose = (p: string, c: string) => setHometown([p, c.trim()].filter(Boolean).join(' '))
-
-  async function submit() {
-    setLoading(true)
-    setError(null)
-    const body: MatchInput = {
-      surname: state.surname,
-      clanId: state.clanId ?? undefined,
-      self: toPerson(state.self)!,
-      father: toPerson(state.father),
-      grandfather: toPerson(state.grandfather),
-      hometown: hometown || undefined,
-    }
-    try {
-      const res = await fetch('/api/genealogy/match', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const json = await res.json()
-      if (!res.ok) throw new Error(json.error ?? '추론에 실패했습니다.')
-      setResult(json as MatchResult)
-      setStep(3)
-      window.scrollTo({ top: 0 })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : '네트워크 오류가 발생했습니다.')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-sm text-[#8a7862]">3 / 3</p>
+        <p className="text-sm text-[#8a7862]">3 / 4</p>
         <h2 className={cn(serif, 'mt-1 text-2xl font-bold')}>본가는 어디인가요?</h2>
         <p className="mt-1 text-sm text-[#6b5a47]">
           아버지나 할아버지의 고향을 알려주세요. 파마다 모여 살던 마을(집성촌)이 달라 파를 가르는 단서가 됩니다.
@@ -109,13 +64,9 @@ export function HometownStep() {
         입력한 이름과 고향은 서버에 저장되지 않으며, 이 탭을 닫으면 브라우저에서도 사라집니다.
       </p>
 
-      {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
-
       <div className="flex gap-3">
-        <GhostButton onClick={() => setStep(1)} disabled={loading}>이전</GhostButton>
-        <PrimaryButton onClick={submit} disabled={loading}>
-          {loading ? <Loader2 className="mx-auto size-5 animate-spin" /> : '가문 찾기'}
-        </PrimaryButton>
+        <GhostButton onClick={() => setStep(1)}>이전</GhostButton>
+        <PrimaryButton onClick={() => setStep(3)}>다음</PrimaryButton>
       </div>
     </div>
   )

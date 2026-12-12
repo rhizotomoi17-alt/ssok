@@ -7,6 +7,7 @@ import type { Candidate, Evidence, RegionEvidence } from '@/lib/jokbo/types'
 import { cn } from '@/lib/utils'
 import { ConfidenceGauge } from './confidence-gauge'
 import { FigureCards } from './figure-cards'
+import { RootSajuSection, useRootSaju } from './root-saju'
 import { candidateLabel, lineageLabel, sesonLabel } from './lineage'
 import { ShareCard } from './share-card'
 import { Badge, GhostButton, Seal, serif } from './ui'
@@ -62,6 +63,7 @@ function OtherCandidate({ c }: { c: Candidate }) {
 
 export function ResultView() {
   const { result, reset } = useJokbo()
+  const rootSaju = useRootSaju(result?.figures ?? [])
   if (!result) return null
   const [top, ...others] = result.candidates
 
@@ -70,6 +72,7 @@ export function ResultView() {
       <div className="space-y-5 py-10 text-center">
         <p className={cn(serif, 'text-xl font-bold')}>아직 이 가문의 데이터가 없어요</p>
         {result.warnings.map((w) => <p key={w} className="text-sm text-[#6b5a47]">{w}</p>)}
+        {rootSaju && <div className="text-left"><RootSajuSection data={rootSaju} /></div>}
         <GhostButton onClick={reset} className="mx-auto">처음부터</GhostButton>
       </div>
     )
@@ -91,6 +94,7 @@ export function ResultView() {
             <AlertCircle className="mt-0.5 size-3.5 shrink-0" /> {w}
           </p>
         ))}
+        {rootSaju && <RootSajuSection data={rootSaju} />}
         <Section title="약한 후보">
           <ul className="space-y-2">{result.candidates.map((c) => <OtherCandidate key={`${c.clan.id}-${c.branch?.id}`} c={c} />)}</ul>
         </Section>
@@ -136,6 +140,8 @@ export function ResultView() {
           ))}
         </ul>
       )}
+
+      {rootSaju && <RootSajuSection data={rootSaju} />}
 
       {top.hasHangryeolData && <Section title="이렇게 추정했어요" delay={0.2}>
         <ul className="space-y-2 rounded-2xl border border-[#e3d8c4] bg-white/60 p-4">
@@ -191,7 +197,7 @@ export function ResultView() {
       )}
 
       <Section title="결과 카드 공유" delay={0.6}>
-        <ShareCard top={top} figures={result.figures} />
+        <ShareCard top={top} figures={result.figures} rootSaju={rootSaju} />
       </Section>
 
       <GhostButton onClick={reset} className="flex w-full items-center justify-center gap-2">
